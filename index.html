@@ -1,0 +1,347 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desi Life Sim: Ultimate Edition</title>
+<meta name="claude:search" content="A BitLife-style Indian life simulator. You age a character one year at a time, make choices about school, career, money and family, and get a life summary at the end.">
+<style>
+:root{box-sizing:border-box;--bg:#eef0ff;--card:#fff;--ink:#211a4a;--a:#5b3df5;--b:#ff7a1a;--g:#12a562;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14102b;--card:#221c45;--ink:#f1eeff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14102b;--card:#221c45;--ink:#f1eeff}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--bg);color:var(--ink);font:15px/1.4 'Baloo 2',system-ui,sans-serif}
+#app{height:100%;max-width:480px;margin:auto;display:flex;flex-direction:column}
+header{background:linear-gradient(120deg,var(--a),#a12ccf);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;border-radius:0 0 18px 18px}
+header big{font-size:36px}header .m{margin-left:auto;text-align:right;font-weight:700}
+#log{flex:1;overflow:auto;padding:8px 14px}#log h4{color:var(--a);margin-top:10px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid #5b3df533;border-radius:14px;padding:9px 12px;width:100%}
+button{font-weight:700;cursor:pointer;transition:transform .1s}button:active{transform:scale(.96)}button:disabled{opacity:.4}
+#age{width:76px;height:76px;border-radius:50%;background:var(--g);color:#fff;border:5px solid var(--card);font-size:17px;margin:-4px auto 4px;flex:none}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 8px}nav button{font-size:12px;padding:5px}
+#bars{padding:6px 14px 10px}.bar{display:grid;grid-template-columns:90px 1fr 38px;gap:6px;align-items:center;font-size:12px}
+.bar s{height:9px;background:#8884;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;transition:width .5s}
+#ov{position:fixed;inset:0;background:#0d0826aa;display:none;align-items:flex-end;justify-content:center}
+#sheet{background:var(--card);width:100%;max-width:480px;max-height:86%;overflow:auto;border-radius:24px 24px 0 0;padding:18px;animation:up .25s}
+#sheet>*{margin-top:8px}@keyframes up{from{transform:translateY(60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header big{line-height:0}#log h4{margin:10px 0 4px}#log p{background:linear-gradient(135deg,var(--card),#5b3df51a);border:1px solid #8883;border-radius:14px;padding:9px 12px;margin-bottom:6px}
+#sheet{background:linear-gradient(160deg,var(--card) 60%,#a12ccf33);backdrop-filter:blur(14px);border:1px solid #fff4}
+.c{display:flex;gap:10px;align-items:center;padding:8px;margin-top:6px;border-radius:14px;background:#5b3df516;border:1px solid #8883}.c div{flex:1}.c s{display:block;height:7px;border-radius:7px;background:#8883;overflow:hidden}.c i{display:block;height:100%;background:var(--g)}
+.pop{position:fixed;z-index:9;left:50%;top:45%;padding:4px 12px;border-radius:20px;color:#fff;font-weight:800;pointer-events:none;animation:fl 1.5s forwards}@keyframes fl{to{transform:translateY(-140px);opacity:0}}
+header .m button{width:auto;padding:4px 9px;font-size:12px;margin-left:4px}
+#app{overflow-y:auto}#app>*:not(#log){flex-shrink:0}#log{flex:1 1 0;min-height:110px}
+.cm{margin:6px 10px 0;border:3px solid #111;border-radius:6px;background:#fff;color:#111;box-shadow:4px 4px 0 #0006;overflow:hidden}
+.cm .hd{display:flex;align-items:center;gap:6px;background:#ffd92e;border-bottom:3px solid #111;padding:2px 6px;font:900 13px 'Comic Sans MS','Baloo 2',cursive}.cm .hd span{flex:1}.cm .hd button{width:auto;padding:1px 10px;background:#fff;color:#111;border:2px solid #111}
+.cm .art{position:relative}.cm .art>canvas{display:block;width:100%;height:auto}.cm .art:after{content:'';position:absolute;inset:0;background:radial-gradient(#0001 1px,transparent 1.5px) 0 0/6px 6px;pointer-events:none}
+#sheet .cm{margin:8px 0}.cm p{font-size:12px;padding:2px 8px;border-top:3px solid #111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfx{animation:pi .5s cubic-bezier(.2,2,.5,1) both;transform-origin:center;transform-box:fill-box}@keyframes pi{from{transform:scale(0) rotate(-20deg)}}#log h4{cursor:pointer}#log h4:after{content:' 🔍'}
+:root[data-theme=dark]{color-scheme:dark;--bg:#081031;--card:#142052;--ink:#f6f3e8;--a:#ffc93c;--g:#0fae78}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f3e6;--card:#fff;--ink:#111a45;--a:#96640a;--g:#08875c}
+body{background:radial-gradient(circle at 50% 0,#10c98a22,transparent 60%),var(--bg)}
+#brand{display:flex;gap:6px;align-items:center;justify-content:center;background:#060c26;color:#ffc93c;padding:3px;letter-spacing:1px}#brand small{color:#4be3ad;font-weight:800}
+header{background:linear-gradient(120deg,#0b1540,#0b6b56);border-bottom:3px solid #ffc93c}
+header .m{color:#ffd86b}header .m div{display:flex;gap:4px;margin-top:4px}header .m button{width:34px;height:34px;padding:0;margin:0;background:#ffffff1f;border-color:#ffc93c88}
+button{border-color:#ffc93c55;box-shadow:0 3px 0 #0003}button:hover{border-color:#ffc93c}button:active{transform:translateY(2px) scale(.95);box-shadow:0 0 12px #ffc93c}
+.ic{filter:drop-shadow(0 2px 2px #0007);vertical-align:middle}
+nav{gap:6px}nav button{display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:11px;padding:4px 2px}nav button.on{border-color:#ffc93c;box-shadow:0 0 10px #ffc93c99}
+#age{background:linear-gradient(#35e0a5,#067a52);border-color:#ffc93c;box-shadow:0 0 18px #10c98a88;width:68px;height:68px}
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}.st{display:flex;gap:6px;align-items:center;font-size:11px}.st>div{flex:1}.st span{display:flex;justify-content:space-between}.st s{display:block;height:7px;border-radius:7px;background:#8884;overflow:hidden}.st i{display:block;height:100%;transition:width .5s}
+#log h4:after{content:' ▸'}#log{min-height:80px}header+svg{height:52px!important}#age{width:60px!important;height:60px!important;margin:0 auto 3px;padding:0;white-space:nowrap;font-size:15px}#bars{padding:4px 12px 6px}#sheet{border-top:3px solid #ffc93c}
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#123a63,#060c26);color:#ffc93c}#splash p{color:#4be3ad;font-weight:800;letter-spacing:4px}#splash svg{animation:pi .7s cubic-bezier(.2,2,.5,1)}
+</style></head><body><div id="app"></div><div id="ov"><div id="sheet" role="dialog"></div></div>
+<script>
+const $=id=>document.getElementById(id),R=n=>Math.random()*n|0,pick=a=>a[R(a.length)],clamp=v=>Math.max(0,Math.min(100,v)),rs=n=>'₹'+Math.round(n).toLocaleString('en-IN'),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let S;
+const save=()=>{try{localStorage.aaravLife=JSON.stringify(S)}catch(e){}};
+function sheet(title,html,btns=[['Close']]){$('sheet').innerHTML=`<h2>${L(title)}</h2>${popComic(title,html)}<div>${deco(L(html))}</div>`;for(const[l,f,off]of btns){const b=document.createElement('button');b.textContent=L(l);b.disabled=!!off;b.onclick=()=>{$('ov').style.display='none';f&&f();if(S){draw();save()}};$('sheet').append(b)}$('ov').style.display='flex';$('sheet').scrollTop=0}
+const note=t=>{S.log[S.log.length-1].t.push(t)};
+function fx(c){for(const p of c.split(' ')){if(!p)continue;const k=p[0],v=+p.slice(1);if(k=='m')S.m+=v;else if(k=='r')S.people.forEach(q=>q.r=clamp(q.r+v));else S[k]=clamp(S[k]+v)}}
+function newLife(){S=null;draw();sheet('Start a new life',`<input id="n" placeholder="Name" value="Aarav" maxlength="20"><select id="g"><option>Boy</option><option>Girl</option></select><select id="c">${['Patna','Delhi','Mumbai','Bengaluru','Kolkata'].map(c=>`<option>${c}</option>`).join('')}</select>`,[['Begin this life',()=>born($('n').value.trim()||'Aarav',$('g').value,$('c').value)],['Random life',()=>{const g=pick(['Boy','Girl']);born(pick(g=='Boy'?['Aarav','Kabir','Rohan','Ishaan']:['Ananya','Diya','Meera','Zoya']),g,pick(['Patna','Delhi','Mumbai','Bengaluru','Kolkata']))}]])}
+function born(n,g,c){const f=pick([['a struggling family',2000],['a middle-class family',15000],['a middle-class family',25000],['a wealthy business family',500000]]),sn=pick(['Kumar','Sharma','Singh','Das','Iyer','Khan']);
+S={n,g,c,age:0,m:f[1],h:80,e:90,s:40+R(40),l:40+R(40),edu:'',yrs:0,deg:[],job:null,sal:0,perf:50,jail:0,side:0,assets:[],inv:{FD:0,Stocks:0,Crypto:0},done:{},ach:[],used:[],
+people:[{n:'Maa '+sn,t:'Mother',r:90,a:26+R(8)},{n:'Papa '+sn,t:'Father',r:80,a:29+R(8)}],log:[{a:0,t:[`You were born a ${g.toLowerCase()} in ${c}, into ${f[0]}.`]}]};
+if(R(3))S.people.push({n:pick(['Riya','Aditya','Neha','Vivek']),t:'Sibling',r:65,a:-R(5)});draw();save()}
+/* [min,max,story,[choice,effects,result]...] */
+const E=[
+[1,3,'You found Papa’s phone.',['Call his boss','h6 m-500','The boss heard only giggling.'],['Chew it','e-3 h3','Tastes like Monday.'],['Give it back','r4 s2','Everyone calls you a saint.']],
+[2,3,'A relative pinches your cheeks for the 40th time.',['Cry loudly','h2 r-2','Freedom achieved.'],['Smile','r5 l2','You earn ₹ and praise.'],['Bite','r-6 h5','Legend.']],
+[4,8,'Your tiffin has karela. Again.',['Swap with a friend','h6 s1','Negotiation skills unlocked.'],['Eat it','e6 h-3','Maa is proud.'],['Hide it in your bag','h2 r-4','The bag remembers. So does Maa.']],
+[5,10,'Fancy dress day is tomorrow.',['Freedom fighter','s3 r3','Loud applause.'],['A mango','h8 l2','King of fruits!'],['Skip school','h3 s-3','You watched cartoons.']],
+[5,11,'You broke a neighbour’s window playing gully cricket.',['Confess','r4 m-300 s2','Honesty costs money.'],['Run','h3 e3 r-5','Aunty has CCTV.'],['Blame your friend','r-6','The friend is not amused.']],
+[8,13,'There is a spelling bee at school.',['Practise all week','s7 h-2','You win a dictionary.'],['Wing it','h3','You misspelled “rhythm”.'],['Fake a stomach ache','e-2 r-3','Maa brings bitter medicine.']],
+[10,15,'Sharma ji’s son scored 99%.',['Study harder','s8 h-6','Comparison fuels you.'],['Argue back','r-7 h3','Dinner was silent.'],['Befriend him','s4 h5','He is actually nice.']],
+[11,16,'Diwali shopping: what will you do?',['Buy crackers','h8 e-4','Bang!'],['Light diyas with family','r7 h5','A warm night.'],['New kurta','l7','Looking festive.']],
+[13,17,'Your friends want to bunk class for a film.',['Go','h10 s-5','Great film. Bad timing.'],['Refuse','s4 h-2','Nobel behaviour.'],['Tell the teacher','s2 r-3 h-6','Nobody shares lunch with you now.']],
+[15,15,'Class 10 board exams arrive.',['Study day and night','s10 e-6','You pass with flying colours.'],['Guide books only','s3','A respectable pass.'],['Trust luck','h4 s-4','Passed by two marks.']],
+[17,17,'Class 12 boards and entrance pressure.',['Join coaching','s10 h-8 m-20000','Your rank improves.'],['Self study','s6','Solid marks.'],['Make reels about studying','h6 s-4 l3','2,000 views.']],
+[18,22,'College fest is here.',['Dance on stage','h10 l4','The crowd roars.'],['Manage the event','s5 m3000','Organiser energy.'],['Stay in the hostel','s3 h-4','Maggi for one.']],
+[19,30,'A friend pitches a startup: chai delivery by drone.',['Invest ₹50,000','m-50000 s5','The drone spilled everything.'],['Code it for equity','s6 m8000 e-4','A small client pays!'],['Politely decline','h2','Wise.']],
+[22,32,'Relatives ask, “Shaadi kab?”',['“Next year”','h-4 r2','They will return.'],['Change the topic to their son','r-6 h8','Masterstroke.'],['Show your career plan','s3 r4','Stunned silence.']],
+[18,70,'A “lottery winner” SMS asks for a ₹5,000 fee.',['Pay it','m-5000 h-8','Scammed!'],['Report it','s4','Well spotted.'],['Reply with memes','h6','They block you.']],
+[18,75,'You bought a festival lottery ticket.',['Check it calmly','h2','Not this time.'],['Share it with family','r6 m10000','A small prize!'],['Buy five more','m-2000 h-3','Nothing.']],
+[20,60,'A wedding season invite arrives.',['Dance in the baraat','h9 e3','Nagin moves.'],['Attend for the food','h6 e-4','Seven gulab jamuns.'],['Send ₹1,100','m-1100 r2','Very proper.']],
+[25,65,'Monsoon floods your street.',['Help neighbours','r6 h5 e-4','A local hero.'],['Stay indoors with pakoras','h6 e-3','Cosy.'],['Wade to work','m4000 e-8','Dedication, and a cold.']],
+[30,90,'You feel chest discomfort.',['Get it checked','m-8000 e10','Caught early.'],['Home remedy','e-10','It did not help much.'],['Ignore it','e-16','Risky.']],
+[35,60,'Your knees make sounds when you stand.',['Physiotherapy','m-6000 e7','Smoother now.'],['Morning walks','e6 h3','Park uncles adopt you.'],['Blame the weather','e-6','The weather denies it.']],
+[40,70,'A family property dispute erupts.',['Compromise','r8 m-20000','Peace.'],['Go to court','m-60000 h-10','Next hearing: someday.'],['Claim the old scooter','h6','It still starts.']],
+[60,100,'Your grandchildren of the colony want a story.',['Tell the truth','r6 h7','They listen closely.'],['Exaggerate wildly','h10','You once fought a tiger.'],['Nap instead','e4','Priorities.']],
+[60,100,'Old friends plan a trip to Varanasi.',['Go','h12 m-12000','A peaceful evening at the ghats.'],['Video call','h5','Everyone shouts “Can you hear me?”'],['Stay home','h-5','Quiet days.']],
+[13,80,'A stray puppy follows you home.',['Adopt it','h12 m-1000','You name it Laddoo.'],['Feed it','h5','A new friend on the lane.'],['Shoo it away','h-4','Those eyes haunt you.']],
+[6,90,'It is Holi.',['Go all out','h10 l-2 r4','Purple for a week.'],['Just sweets','h6 e-2','Gujiya heaven.'],['Lock yourself in','h-5 s2','They found you anyway.']]];
+const stage=()=>S.jail?'In jail':S.job||S.edu||(S.age<4?'Baby':S.age<18?'School student':S.age>=60?'Retired':'Unemployed');
+function ageUp(){S.age++;S.done={};S.log.push({a:S.age,t:[]});S.people.forEach(p=>p.a++);S.people.forEach(p=>p.r=clamp(p.r-3));
+if(S.age==4)note('You started school.');if(S.age==18)note('You finished school. Choose a stream under Work.');
+if(S.jail){S.jail--;fx('h-10 e-4');note(S.jail?'Another year behind bars.':'You were released from jail.')}
+else{if(S.edu){S.s=clamp(S.s+5);S.m-=S.edu=='UPSC prep'?20000:40000;if(--S.yrs<=0){S.deg.push(S.edu);note('You completed '+S.edu+'.');S.edu=''}}
+if(S.job){S.m+=S.sal*.35;S.perf=clamp(S.perf-5);if(S.perf>75&&!R(3)){S.sal*=1.25;S.perf=55;note('Promoted! Salary '+rs(S.sal)+'.')}if(S.age>=62){S.job=null;note('You retired.')}}
+if(S.side)S.m+=R(60000)-10000}
+bizYear();chime();
+for(const[k,lo,hi]of[['FD',7,7],['Stocks',-20,30],['Crypto',-60,90]])if(S.inv[k]){const p=lo+R(hi-lo+1);S.inv[k]*=1+p/100;note(`${k}: ${p>=0?'+':''}${p}%, now ${rs(S.inv[k])}.`)}
+S.assets.forEach(a=>a.v*=a.k=='Home'?1.07:.88);
+if(S.age>45)S.e=clamp(S.e-R(Math.ceil((S.age-35)/10)));if(S.m<0){fx('h-6');note('Debt is stressing you out.')}
+if(S.m>=1e7)badge('Crorepati');if(S.s>=95)badge('Genius');
+const acc=!R(900);if(acc||S.e<=0||(S.age>65&&R(100)<(S.age-65)*1.3))return die(acc?'a freak accident':S.e<=0?'poor health':'old age');
+const pool=E.map((e,i)=>i).filter(i=>S.age>=E[i][0]&&S.age<=E[i][1]&&!S.used.includes(i)),must=pool.find(i=>E[i][0]==E[i][1]);
+draw();save();if(S.jail||arcStory()||!pool.length)return;const i=must??pick(pool);S.used.push(i);const[,,story,...c]=E[i];
+sheet('Age '+S.age,story,c.map(([l,f,r])=>[l,()=>{fx(f);note(`${story} ${r}`);sheet('What happened',r)}]))}
+const badge=b=>{if(!S.ach.includes(b)){S.ach.push(b);note('Achievement: '+b)}};
+function once(k,cost,f){if(S.done[k])return note(`You already did “${k}” this year.`);if(S.m<cost)return note(`You cannot afford ${k} (${rs(cost)}).`);S.done[k]=1;S.m-=cost;S.cnt=S.cnt||{};S.cnt[k]=(S.cnt[k]||0)+1;f()}
+const act=(k,cost,c,msg,min=0)=>[k+(cost?' · '+rs(cost):''),()=>once(k,cost,()=>{fx(c);note(msg)}),S.age<min||S.jail];
+const JOBS=[['Software Engineer','Engineering',900000],['Doctor','Medical',1000000],['Accountant','Commerce',500000],['Teacher','Arts',420000],['IAS Officer','UPSC prep',1200000],['Business Owner','',600000],['YouTuber','',200000],['Delivery Rider','',220000]];
+function work(){const b=[];if(S.age<18){b.push(act('Study hard',0,'s6 h-4','You studied hard.',4))}
+else{if(!S.edu&&!S.job)for(const[n,y]of[['Engineering',4],['Medical',5],['Commerce',3],['Arts',3],['UPSC prep',2]])if(!S.deg.includes(n))b.push([`Study ${n} (${y} years)`,()=>{S.edu=n;S.yrs=y;note('You enrolled in '+n+'.')},S.jail]);
+if(S.edu)b.push(act('Study hard',0,'s7 h-4 e-2','You topped a semester.'));
+if(S.job)b.push(['Work hard',()=>once('Work hard',0,()=>{S.perf=clamp(S.perf+25);fx('h-5 e-3');note('You impressed everyone at work.')})],['Quit job',()=>{note('You quit as '+S.job+'.');S.job=null}]);
+else if(S.age<60&&!S.jail)for(const[j,d,p]of JOBS)if(!d||S.deg.includes(d))b.push([`Apply: ${j} · ${rs(p)}/yr`,()=>once('Apply '+j,j=='Business Owner'?200000:0,()=>{if(j=='IAS Officer'&&(S.s<75||R(2))){S.done['Apply '+j]=1;return note('You did not clear UPSC this year.')}S.job=j;S.sal=p;S.perf=50;S.edu='';note('You are now a '+j+'.');if(j=='IAS Officer')badge('IAS Officer')})]);
+if(!S.side)b.push(['Start a side hustle · ₹10,000',()=>once('hustle',10000,()=>{S.side=1;note('Your tiffin side hustle began.')}),S.jail])}
+sheet('Work and study',`${stage()}${S.job?` · performance ${S.perf}%`:''}`,[...b,['Close']])}
+function assets(){const b=[];S.assets.forEach((a,i)=>b.push([`Sell ${a.n} for ${rs(a.v)}`,()=>{S.m+=a.v;S.assets.splice(i,1);note('You sold your '+a.n+'.')}]));
+for(const[n,c,k]of[['Bike',90000,'Ride'],['Car',700000,'Ride'],['Apartment',4500000,'Home'],['Luxury villa',20000000,'Home']])b.push([`Buy ${n} · ${rs(c)}`,()=>{S.m-=c;S.assets.push({n,v:c,k});fx('h10');note('You bought a '+n+'.');if(k=='Home')badge('Home Owner')},S.age<18||S.m<c||S.jail]);
+for(const k in S.inv){b.push([`Invest ₹10,000 in ${k}`,()=>{S.m-=10000;S.inv[k]+=10000;note('Invested in '+k+'.')},S.age<18||S.m<10000]);if(S.inv[k])b.push([`Withdraw ${k}: ${rs(S.inv[k])}`,()=>{S.m+=S.inv[k];S.inv[k]=0;note('You cashed out '+k+'.')}])}
+sheet('Assets and money',`Cash ${rs(S.m)}`+assetCards(),[...b,['Close']])}
+function people(){const b=S.people.map(p=>[`${p.t}: ${p.n} · ${p.r}%`,()=>person(p)]);
+if(S.age>=18&&!S.people.some(p=>p.t=='Partner'||p.t=='Spouse'))b.push(['Look for a partner',()=>once('dating',500,()=>{const n=pick(S.g=='Boy'?['Priya','Sana','Kavya']:['Arjun','Sameer','Dev']);if(R(100)<S.l){S.people.push({n,t:'Partner',r:60,a:S.age});note(`You started dating ${n}.`)}else note(n+' said “let us stay friends”.')})]);
+if(S.age>=5)b.push(['Make a friend',()=>once('friend',0,()=>{const n=pick(['Chintu','Pooja','Imran','Tanya','Bunty']);S.people.push({n,t:'Friend',r:55,a:S.age});note('You made a friend: '+n+'.')})]);
+rishta(b);sheet('Relationships',famCards(),[...b,['Close']])}
+function person(p){const m=(k,c,f)=>[k,()=>once(k+p.n,c,()=>{p.r=clamp(p.r+f);fx(f>0?'h5':'h-6');note(`${k}: ${p.n}.`)})],b=[m('Spend time',0,10),m('Compliment',0,6),m('Give ₹2,000',2000,12),m('Argue',0,-18)];
+if(p.t=='Partner')b.push(['Propose marriage · ₹2,00,000',()=>once('propose',200000,()=>{if(p.r>=70){p.t='Spouse';fx('h20');note(p.n+' said yes. Band, baaja, wedding!');prenup()}else{p.r-=10;note(p.n+' is not ready yet.')}}),S.age<21]);
+if(p.t=='Spouse')b.push(['Have a child',()=>once('child',50000,()=>{const n=pick(['Anvi','Vihaan','Saanvi','Reyansh']);S.people.push({n,t:'Child',r:90,a:0});fx('h15');note('Welcome, baby '+n+'!')}),S.age>50]);
+drama(p,b);sheet(p.n,`${p.t}, closeness ${p.r}%`,[...b,['Back',people]])}
+function things(){const risky=(k,gain)=>[k,()=>once(k,0,()=>{if(R(100)<55){S.jail=1+R(3);S.job=null;S.edu='';fx('h-20');badge('Jailbird');note(`Caught! ${k} landed you ${S.jail} year(s) in jail.`)}else{S.crimes=(S.crimes||0)+1;S.m+=gain;fx('h3');note(`${k}: you got away with ${rs(gain)}.`)}}),S.age<18||S.jail];
+sheet('Activities','Each can be done once a year.',[act('Gym',3000,'e8 l6','You hit the gym.',14),act('Yoga',0,'e5 h5','You found some calm.',6),act('Library',0,'s7','You read for hours.',5),act('Vacation in Goa',30000,'h20 e4','Sun, sand and sunburn.'),act('Doctor visit',2000,'e18','The doctor treated you.'),
+['Casino: bet ₹10,000',()=>once('casino',10000,()=>{if(R(100)<42){S.m+=23000;note('The casino paid ₹23,000.')}else note('The house won.')}),S.age<21||S.jail],
+['Lottery ticket · ₹100',()=>once('lottery',100,()=>{if(!R(200)){S.m+=1e7;note('JACKPOT! ₹1 crore!');badge('Lucky')}else note('No luck.')}),S.age<18],
+act('Donate',5000,'h10 r3','You helped a local school.',18),risky('Sell fake tickets',40000),risky('Rob a shop',150000),['Close']])}
+const worth=()=>S.m+S.assets.reduce((t,a)=>t+a.v,0)+Object.values(S.inv).reduce((a,b)=>a+b,0);
+function die(cause){const w=worth(),rib=S.ach.includes('Jailbird')?'⛓️ Jailbird':w>=1e7?'💰 Rich':S.s>=90?'🧠 Genius':cause=='a freak accident'?'🍀 Unlucky':S.people.some(p=>p.t=='Child')?'👨‍👩‍👧 Family Hero':'🎗️ Ordinary Legend';
+const html=`<div style="text-align:center"><div style="font-size:64px">🪦</div><b>${esc(S.n)} of ${S.c}</b><br>Lived ${S.age} years. Cause: ${cause}.<h3>${rib}</h3>Net worth ${rs(w)}<br>Achievements: ${S.ach.join(', ')||'none yet'}</div>`;finish(html,rib,w)}
+function draw(){if(!S){$('app').innerHTML='';return}const a=S.age,av=a<3?'👶':a<13?(S.g=='Boy'?'👦':'👧'):a<60?(S.g=='Boy'?'👨':'👩'):(S.g=='Boy'?'👴':'👵');
+check();$('app').innerHTML=L(`<header><big>${avatar()}</big><div><b>${esc(S.n)}</b><br>Age ${a}, ${S.c}<br>${stage()}</div><div class="m">${rs(S.m)}<br><button id="lg">${META.hi?'EN':'हिंग्लिश'}</button><button id="nl">New life</button></div></header>${banner()}${strip()}<div id="log">${S.log.map(y=>`<h4>Age ${y.a}</h4>${y.t.map(t=>`<p>${esc(t)}</p>`).join('')||'<p>A quiet year.</p>'}`).join('')}</div><button id="age">+ Age</button><nav><button>💼 Work</button><button>🏠 Assets</button><button>❤️ People</button><button>⚡ Activities</button><button>🚀 Business</button><button>🏆 Trophies</button></nav><div id="bars">${[['😊 Happiness','h','#ffb000'],['❤️ Health','e','#ef476f'],['🧠 Smarts','s','#3a86ff'],['✨ Looks','l','#12a562']].map(([n,k,c])=>`<div class="bar">${n}<s><i style="width:${S[k]}%;background:${c}"></i></s>${S[k]}%</div>`).join('')}</div>`);$('lg').onclick=()=>{META.hi=!META.hi;keep();draw()};pops();comicBind();dress();
+$('age').onclick=ageUp;document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{[work,assets,people,things,biz,trophies][i]()});$('log').scrollTop=1e6;
+$('nl').onclick=()=>sheet('Start over?','This life will be replaced.',[['Start a new life',newLife],['Keep playing']])}
+let META={ach:[],hall:[],hi:false,mute:false};try{Object.assign(META,JSON.parse(localStorage.aaravMeta))}catch(e){}
+const keep=()=>{try{localStorage.aaravMeta=JSON.stringify(META)}catch(e){}};
+let AC;function tone(f,d=.08,t=0){if(META.mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}catch(e){}}
+const chime=()=>[523,659,784].forEach((f,i)=>tone(f,.1,i*.08));
+document.addEventListener('click',e=>e.target.closest('button')&&tone(440,.05));
+/* Hinglish */
+const H=['Papa ka phone haath lag gaya.','Ek rishtedaar 40vi baar aapke gaal kheench raha hai.','Tiffin mein phir se karela.','Kal fancy dress hai.','Gully cricket mein padosi ki khidki toot gayi.','School mein spelling bee hai.','Sharma ji ka beta 99% le aaya.','Diwali ki shopping: kya karoge?','Dost bol rahe hain, class bunk karke film chalein.','10th ke boards aa gaye.','12th boards aur entrance ka pressure.','College fest shuru!','Dost ka idea: drone se chai delivery.','Rishtedaar puch rahe hain, “Shaadi kab?”','“Lottery jeeti hai” SMS ₹5,000 maang raha hai.','Tyohaar wali lottery ticket le li.','Shaadi season ka card aaya.','Monsoon mein gali doob gayi.','Seene mein dard ho raha hai.','Uthte waqt ghutne awaaz karte hain.','Ghar ki property pe jhagda shuru.','Colony ke bachche kahani sunna chahte hain.','Purane dost Varanasi chalne ko bol rahe hain.','Ek street puppy ghar tak peeche aa gaya.','Holi hai!'];
+const D={'Close':'Band karo','Back':'Wapas','What happened':'Phir kya hua','A quiet year.':'Shaant saal, koi drama nahi.','+ Age':'+ Umar','💼 Work':'💼 Kaam','🏠 Assets':'🏠 Sampatti','❤️ People':'❤️ Apne log','⚡ Activities':'⚡ Masti','🚀 Business':'🚀 Dhandha','🏆 Trophies':'🏆 Inaam','New life':'Nayi zindagi','Happiness':'Khushi','Health':'Sehat','Smarts':'Dimaag','Looks':'Roop','Study hard':'Ratta maaro','Work hard':'Jee-jaan se kaam','Spend time':'Time bitao','Compliment':'Taareef karo','Argue':'Behas karo','Give ₹':'Paise do ₹','Buy ':'Khareedo ','Sell ':'Becho ','Invest ':'Lagao ','Apply: ':'Apply karo: '};
+E.forEach((e,i)=>D[e[2]]=H[i]);
+const L=t=>META.hi?Object.keys(D).reduce((s,k)=>s.split(k).join(D[k]),String(t)):t;
+const say=(en,hi)=>META.hi?hi:en;
+/* drama */
+function addDrama(a,b,en,hi,c){E.push([a,b,en,...c]);D[en]=hi}
+addDrama(16,60,'Your best friend copied your idea and took the credit.','Best friend ne aapka idea chura ke credit le liya.',[['Confront them','s3 h-4','Full filmi dialogue. Friendship over.'],['Forgive','h4 r3','They owe you forever.'],['Plot revenge','h6 r-5','You muted their group.']]);
+addDrama(25,60,'An old flame sends a late-night “Hi”.','Purane pyaar ka raat ko “Hi” aaya.',[['Ignore','r5','Loyalty wins.'],['Reply secretly','h8 r-10','The phone lights up at dinner. Awkward.'],['Show your family','s3 r3','Everyone has opinions.']]);
+addDrama(28,75,'Chacha claims the ancestral house is all his.','Chacha bol rahe hain pushtaini ghar sirf unka hai.',[['Go to court','m-50000 h-8','Tareekh pe tareekh.'],['Split it fairly','m200000 r5','Everyone gets a share.'],['Give it up','r8 h-6','Peace, but no house.']]);
+const married=()=>S.people.some(p=>p.t=='Partner'||p.t=='Spouse');
+function prenup(){sheet('Prenup?',say('Sign an agreement to protect your money?','Paise bachane ke liye agreement sign karein?'),[['Sign prenup',()=>{S.pre=1;note('You signed a prenup.')}],['Trust in love',()=>S.pre=0]])}
+function rishta(b){if(S.age<21||married()||S.jail)return;b.push(['Arranged marriage rishtas · ₹3,00,000',()=>{const q=S.l+S.s/2+(S.job?S.sal/20000:0);const list=['Family shop owner','Bank officer',q>110?'NRI surgeon':'School teacher'].map(j=>[j,pick(S.g=='Boy'?['Nisha','Pallavi','Shreya']:['Manish','Nikhil','Varun'])]);sheet('Rishtas',say('Your parents bring biodatas over chai.','Mummy-Papa chai ke saath biodata laaye hain.'),[...list.map(([j,n])=>[`${n}, ${j}`,()=>{S.m-=300000;S.people.push({n,t:'Spouse',r:55+R(30),a:S.age});fx('h10 r8');note(`Arranged marriage with ${n}, ${j}.`);prenup()}]),['Say no']])},S.m<300000])}
+function drama(p,b){const gone=()=>{S.people.splice(S.people.indexOf(p),1);S.hearts=(S.hearts||0)+1};
+if(p.t=='Partner')b.push(['Break up',()=>{gone();fx('h-8');note('You broke up with '+p.n+'.')}]);
+if((p.t=='Spouse'||p.t=='Partner')&&S.age>=18)b.push(['Secret affair',()=>once('affair',5000,()=>{if(R(2)){p.r=clamp(p.r-50);fx('h-15 r-8');S.hearts=(S.hearts||0)+1;note(`${p.n} found out. Huge drama.`)}else{fx('h8');note('A secret, for now.')}})]);
+if(p.t=='Spouse')b.push(['Divorce court',()=>{const cut=(f)=>{const x=Math.max(0,S.m)*f;S.m-=x;if(!S.pre&&f>.3)S.assets.splice(0,Math.ceil(S.assets.length/2));gone();fx('h-15');note(`Divorced ${p.n}. Alimony ${rs(x)}.`)};sheet('Family court',S.pre?'Your prenup protects you.':'No prenup. Assets may be split.',[['Settle quietly',()=>cut(S.pre?.05:.35)],['Fight in court (₹1,00,000)',()=>{S.m-=100000;cut(R(2)?(S.pre?0:.15):(S.pre?.1:.5))}],['Stay married']])}])}
+/* business */
+function bizYear(){const z=S.biz;if(!z)return;z.rev=Math.round((z.emp*1200000*(z.q*.6+z.mk*.4)/100+z.mk*10000)*(70+R(61))/100);z.pl=z.rev-z.emp*300000-z.mk*8000;S.m+=z.pl*z.eq/100;z.val=Math.max(100000,Math.round(z.rev*3*z.q/50+z.pl*2));z.q=clamp(z.q-5);z.mk=clamp(z.mk-15);note(`${z.n}: revenue ${rs(z.rev)}, profit/loss ${rs(z.pl)}, valuation ${rs(z.val)}.`)}
+function biz(){const z=S.biz;if(!z)return sheet('Start a company',say('Launch costs ₹1,00,000. Age 18+.','₹1,00,000 lagega. Umar 18+.'),[...['Chai Chain','EdTech App','EV Bike Brand','Food Delivery','Clothing Brand'].map(n=>[n,()=>{S.m-=100000;S.biz={n,q:40,mk:30,emp:2,eq:100,val:100000,rev:0,pl:0};note('You launched a '+n+'.')},S.age<18||S.m<100000||S.jail]),['Close']]);
+const sell=(how,v)=>[`${how}: get ${rs(v*z.eq/100)}`,()=>{S.m+=v*z.eq/100;S.exit=Math.max(S.exit||0,v);S.biz=null;fx('h20');note(`${how} of ${z.n} done.`)}];
+const up=(k,c,f)=>[`${k} · ${rs(c)}`,()=>once(k,c,()=>{f();note(k+' done.')}),S.jail];
+sheet(z.n,`Quality ${z.q}% · Marketing ${z.mk}% · Staff ${z.emp}<br>Valuation ${rs(z.val)}<br>Revenue ${rs(z.rev)}<br>Profit/Loss ${rs(z.pl)}<br>Your equity ${z.eq}%`,[up('Improve product',50000,()=>z.q=clamp(z.q+15)),up('Marketing campaign',50000,()=>z.mk=clamp(z.mk+25)),up('Hire employee',20000,()=>z.emp++),['Let one employee go',()=>z.emp--,z.emp<2],['Pitch to the Sharks',()=>once('pitch',0,()=>{const e=10+R(16),o=Math.round(z.val*e/100*(60+R(91))/100);sheet('Shark offer',say(`“${rs(o)} for ${e}%. Deal or no deal?”`,`“${e}% ke liye ${rs(o)}. Bolo, deal hai?”`),[['Deal!',()=>{S.m+=o;z.eq=Math.round(z.eq*(100-e))/100;S.deal=1;note(`Funding: ${rs(o)} for ${e}%.`)}],['No deal']])}),S.jail],...(z.val>=1e7?[sell('Acquisition',z.val)]:[]),...(z.val>=5e7?[sell('IPO exit',Math.round(z.val*1.3))]:[]),['Close']])}
+/* trophies, slots, legacy */
+const has=t=>S.people.some(p=>p.t==t),own=n=>S.assets.some(a=>a.n==n),c=k=>(S.cnt||{})[k]||0;
+const B=[['Lakhpati',()=>worth()>=1e5],['Crorepati',()=>worth()>=1e7],['Self-Made Billionaire',()=>worth()>=1e9],['Founder',()=>S.biz],['Shark Deal',()=>S.deal],['Unicorn Dreamer',()=>S.biz&&S.biz.val>=1e8],['Big Exit',()=>S.exit>=5e7],['Don of Mumbai',()=>S.c=='Mumbai'&&S.crimes>=5],['Jailbird',()=>S.jail>0],['Bharat Ratna',()=>S.age>=60&&S.s>=90&&c('Donate')>=5],['100 Years Old',()=>S.age>=100],['Senior Citizen',()=>S.age>=60],['Serial Heartbreaker',()=>S.hearts>=3],['Married',()=>has('Spouse')],['Proud Parent',()=>has('Child')],['Full House',()=>S.people.filter(p=>p.t=='Child').length>=3],['Yaaron Ka Yaar',()=>S.people.filter(p=>p.t=='Friend').length>=3],['Genius',()=>S.s>=95],['Glow Up',()=>S.l>=95],['Fit India',()=>S.e>=95&&S.age>=40],['Sadaa Khush',()=>S.h>=100],['Home Owner',()=>own('Apartment')||own('Luxury villa')],['Villa Life',()=>own('Luxury villa')],['Gaadi Wala',()=>own('Car')],['IAS Officer',()=>S.job=='IAS Officer'],['Doctor Sahab',()=>S.job=='Doctor'],['YouTuber',()=>S.job=='YouTuber'],['Topper',()=>S.deg.length>=2],['Legacy',()=>S.gen>=3]];
+function check(){for(const[n,f]of B)if(f()){S.ach.includes(n)||S.ach.push(n);if(!META.ach.includes(n)){META.ach.push(n);keep()}}}
+function finish(html,rib,w){html+=lifeComic();META.hall.unshift({n:S.n,a:S.age,rib,w,gen:S.gen||1,fam:S.fam||S.n});META.hall.length=Math.min(META.hall.length,30);keep();const kid=S.people.find(p=>p.t=='Child'),old=S;try{delete localStorage.aaravLife}catch(e){}S=null;draw();const btns=[['Start New Life',newLife]];if(kid)btns.unshift([`Continue as ${kid.n}`,()=>{born(kid.n,['Anvi','Saanvi'].includes(kid.n)?'Girl':'Boy',old.c);S.age=S.log[0].a=Math.max(0,kid.a);S.m=Math.max(0,w/2);S.gen=(old.gen||1)+1;S.fam=old.fam||old.n;S.log[0].t=[`You carry on the legacy of ${old.n}.`]}]);sheet('Life summary',html+`<p>Hidden traits: ${(old.traits||[]).join(', ')||'never revealed'} · Karma ${old.k||0}</p>`,btns)}
+function trophies(){sheet('Trophy room',`<b>${META.ach.length}/${B.length} badges</b><p>${B.map(([n])=>(META.ach.includes(n)?'🏅 ':'🔒 ')+n).join(' · ')}</p><h3>Hall of Fame and family tree</h3>${META.hall.map(h=>`<p>${esc(h.fam)} family, gen ${h.gen}: ${esc(h.n)}, ${h.a} years, ${h.rib}, ${rs(h.w)}</p>`).join('')||'<p>No past lives yet.</p>'}`,[...[1,2,3].flatMap(i=>{let d;try{d=JSON.parse(localStorage['aaravSlot'+i])}catch(e){}return[[`Save to slot ${i}`,()=>{try{localStorage['aaravSlot'+i]=JSON.stringify(S);note('Saved to slot '+i+'.')}catch(e){note('Saving is blocked.')}}],[`Load slot ${i}${d?': '+d.n+', '+d.age:''}`,()=>{S=d},!d]]}),[META.mute?'Sound: off':'Sound: on',()=>{META.mute=!META.mute;keep()}],['Close']])}
+/* portraits and scenery */
+const svg=(v,w,b,x='')=>`<svg viewBox="${v}" width="${w}" ${x} aria-hidden="true">${b}</svg>`;
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`,O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,Q=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}"/>`,K=d=>`<path d="${d}" stroke="#3a2015" stroke-width="2" fill="none"/>`;
+function avatar(){const a=S.age,girl=S.g=='Girl',mood=(S.h+S.e)/2,hair=a>=58?'#ccc':'#1c100a',skin='#d69a6c',r=a<4?27:a<13?25:23;
+let o=O(50,50,50,'#ffffff33')+(girl&&a>3?Q(22,30,56,50,hair):'');
+const top=S.jail?'#eee':a<4?'#ffd166':a<18?'#fff':S.job=='Doctor'?'#f4f8ff':S.job||S.biz?'#26304f':'#ff8c2b';
+o+=P('M18 100Q20 70 50 70T82 100Z',top);
+if(S.jail)o+=Q(24,80,52,5,'#222')+Q(20,91,60,5,'#222');else if(a>3&&a<18)o+=P('M46 74h8l3 24-7 6-7-6Z','#b3203a');else if(a>=18&&(S.job||S.biz))o+=P('M40 72L50 90 60 72Z','#fff')+P('M48 76h4l2 16-4 5-4-5Z',S.job=='Doctor'?'#3a86ff':'#b3203a');else if(a>=18)o+=Q(48,72,4,26,'#fff8');
+o+=O(50,46,r,skin)+P(`M${50-r} 45Q${50-r} ${44-r*1.3} 50 ${45-r}T${50+r} 45Q62 ${52-r} ${50-r} 45Z`,a<2?'#1c100a55':hair);
+o+=O(41,47,2.6,'#221')+O(59,47,2.6,'#221')+K(mood>60?'M41 57Q50 66 59 57':mood>35?'M43 60H57':'M42 63Q50 54 58 63');
+if(a<4)o+=O(50,62,5,'#e23d6d');
+if(a>=60)o+=K('M39 34q11-4 22 0M31 52l5 2M69 52l-5 2');
+if(girl&&a>3)o+=O(50,38,2,'#c1121f')+O(27,55,3,'#ffc43d')+O(73,55,3,'#ffc43d');
+if(S.job=='YouTuber'||(a>17&&worth()>=1e7))o+=Q(33,42,15,9,'#111')+Q(52,42,15,9,'#111')+Q(47,44,6,2,'#111');
+else if(S.s>80&&a>10)o+=K('M35 47a6 6 0 1012 0a6 6 0 10-12 0M53 47a6 6 0 1012 0a6 6 0 10-12 0M47 47h6');
+return svg('0 0 100 100',62,o)}
+function banner(){const w=worth(),tier=w>=1e7?2:w>=1e5?1:0,wet=S.age%4==3,night=S.age%5==4;let o=Q(0,0,400,80,night?'#1d2252':wet?'#8795aa':'#8fd3ff')+O(350,18,11,night?'#eee':'#ffd23f');
+for(let i=0;i<12;i++){const h=[20,32,25,44][(i+S.c.length)%4]*(tier==2?1.3:tier?1:.6),x=i*34;o+=Q(x,80-h,30,h,['#a9714b','#7b6fd0','#2f3b73'][tier]);for(let y=84-h;y<74;y+=10)o+=Q(x+6,y,5,5,'#ffe08a')+Q(x+18,y,5,5,'#ffe08a')}
+if(wet)for(let i=0;i<40;i++)o+=K(`M${i*11} ${i*29%60}l-3 9`);
+o+=`<text x="8" y="44" font-size="13" font-weight="800" fill="${night?'#fff':'#211a4a'}">${S.c} · ${['Basti life','Middle-class flat','Penthouse life'][tier]}</text>`;return svg('0 0 400 80','100%',o,'preserveAspectRatio="xMidYMax slice" style="flex:none;height:72px"')}
+let was;function pops(){const now={S,'₹':S.m,Happiness:S.h,Health:S.e,Smarts:S.s,Looks:S.l};if(was&&was.S===S)Object.keys(now).slice(1).forEach((k,i)=>{const d=Math.round(now[k]-was[k]);if(!d)return;const el=document.createElement('b');el.className='pop';el.textContent=(d>0?'+':'−')+(k=='₹'?rs(Math.abs(d)):Math.abs(d)+' '+k);el.style.cssText=`background:${d>0?'#12a562':'#e5484d'};margin:${i*30}px 0 0 ${i%2*40-80}px`;document.body.append(el);setTimeout(()=>el.remove(),1500)});was=now}
+const icon=k=>ic({Bike:'bike',Car:'car',Apartment:'flat','Luxury villa':'villa',pet:'pet',biz:'cup'}[k],44);
+const card=(i,t,sub,pct)=>`<span class="c">${i}<div><b>${t}</b><br>${sub}${pct==null?'':`<s><i style="width:${pct}%"></i></s>`}</div></span>`;
+function assetCards(){return S.assets.map(a=>card(icon(a.n),a.n,rs(a.v))).join('')+(S.biz?card(icon('biz'),S.biz.n,'Valued '+rs(S.biz.val),S.biz.q):'')+(S.log.some(y=>y.t.some(t=>t.includes('Laddoo')))?card(icon('pet'),'Laddoo','Your loyal dog',100):'')}
+function famCards(){return S.people.map(p=>card(`<span style="font-size:32px">${p.r>70?'😄':p.r>35?'😐':'😠'}</span>`,p.n,p.t+' · '+p.r+'%',p.r)).join('')}
+/* story engine */
+const TR=['Lucky','Street-Smart','Hot-Tempered','Genius','Chaotic'],has2=t=>S.traits.includes(t);
+const check2=v=>R(100)<v+(has2('Lucky')?20:0);
+function tell(text,ch){sheet('Age '+S.age,text,ch.map(([l,f])=>[l,()=>{const res=f();note(text+' '+res);sheet('What happened',res)}]));return true}
+const NPC=['Pinky Aunty','Bunty','Farhan','Mrs. Iyer','Golu','Simran','Tiwari ji','Joseph uncle','Rekha didi','Chotu'],LOC=['the chai tapri','a crowded local bus','the society terrace','the sabzi mandi','a cousin’s wedding','the railway platform','the neighbourhood park'],TW=['Then the power goes out.','A news camera is watching.','It starts pouring.','A cow blocks the only exit.','Your Papa walks in.','Someone is filming a reel.'];
+const SIT=[[4,12,['{n} dares you to steal mangoes at {p}.','{n} loses a prized marble collection at {p}.','{n} asks you to hide a report card at {p}.','{n} challenges you to a kite fight near {p}.','{n} says there is a ghost at {p}.']],[13,19,['{n} passes you a leaked question paper at {p}.','{n} wants you in a dance battle at {p}.','{n} starts a rumour about you at {p}.','{n} asks you to cover a lie at {p}.','{n} offers to sell you a fake ID card at {p}.']],[20,59,['{n} asks for a loan at {p}.','{n} pitches a “guaranteed” scheme at {p}.','{n} picks a fight over parking near {p}.','{n} drops a bag of cash at {p}.','{n} needs a witness for a secret wedding at {p}.','{n} mistakes you for a film star at {p}.']],[60,120,['{n} asks you to settle a feud at {p}.','{n} challenges you to carrom at {p}.','{n} wants your life savings advice at {p}.','{n} invites you to start a laughing club at {p}.','{n} claims you owe money from 1990 at {p}.']]];
+function random(){const band=SIT.find(b=>S.age>=b[0]&&S.age<=b[1]);if(!band)return false;const free=band[2].map((t,i)=>i).filter(i=>!S.seen.includes(band[0]+'-'+i));if(!free.length)return false;const i=pick(free);S.seen.push(band[0]+'-'+i);const n=pick(NPC),text=band[2][i].replace('{n}',n).replace('{p}',pick(LOC))+' '+pick(TW);
+const end=(c,k,r)=>()=>{fx(c);S.k+=k;return r};
+const ch=[['Do the right thing',end('h3 r3',1,`${n} will remember your honesty.`)],['Use your brain',()=>check2(S.s*.8)?(fx('s4 h5'),'Brilliant. It works perfectly.'):(fx('h-6'),'Your clever plan collapses.')],['Take the shortcut',()=>{S.k--;return check2(has2('Street-Smart')?80:40)?(S.age>17&&(S.m+=8000),fx('h6'),'You come out ahead.'):(fx('r-6 h-5'),'You get caught out.')}]];
+if(has2('Hot-Tempered'))ch.push(['Lose your temper',end('e-4 r-6 h4',-1,'Plates fly. Legends are born.')]);if(has2('Chaotic'))ch.push(['Make it weirder',end('h10 s-2',0,'Nobody knows what happened, including you.')]);
+return tell(text,ch)}
+const later=(id,years,d)=>S.arcs.push({id,at:S.age+years,d});
+function start(id){S.seen.push(id)}
+const first=(id,ok)=>ok&&!S.seen.includes(id);
+function arcStory(){S.traits=S.traits||[pick(TR),pick(TR)].filter((t,i,a)=>a.indexOf(t)==i);S.k=S.k||0;S.arcs=S.arcs||[];S.seen=S.seen||[];if(has2('Genius'))fx('s2');
+const due=S.arcs.findIndex(a=>a.at<=S.age);if(due>=0){const{id,d}=S.arcs.splice(due,1)[0];
+if(id=='rival')return tell(say(`Your school rival ${d.n} is now your boss.`,`School wala rival ${d.n} ab aapka boss hai.`),[['Work with them',()=>{if(d.kind){S.m+=200000;fx('h10');return 'They remember your kindness. Big bonus!'}S.perf=clamp(S.perf-30);return 'They remember everything. No bonus.'}],['Resign with drama',()=>{S.job=null;fx('h8');return 'A glorious exit.'}]]);
+if(id=='stranger')return tell(say('The stranger you once helped is now a tycoon, and has found you.','Jis ajnabee ki madad ki thi, woh ab crorepati hai aur aapko dhoondh liya.'),[['Accept their gift',()=>{S.m+=2500000;fx('h20');return 'A cheque for ₹25 lakh.'}],['Refuse politely',()=>{S.k+=3;fx('h10 r8');return 'Your dignity becomes family legend.'}]]);
+if(id=='crime')return tell(say('An old secret has caught up. The police are at your door.','Purana raaz khul gaya. Darwaze pe police hai.'),[['Confess',()=>{S.jail=1;S.job=null;S.k+=2;return 'One year in jail, but a lighter heart.'}],['Hire a top lawyer',()=>{S.m-=500000;return check2(60)?'Case dismissed.':(S.jail=3,S.job=null,'The judge was unmoved. Three years.')}]]);
+if(id=='partner')return tell(say(`Your co-founder ${d.n} is trying to take over the company.`,`Co-founder ${d.n} company hadapne ki koshish kar raha hai.`),[['Fight it',()=>{if(d.paper)return 'Your contract saves the company.';if(S.biz)S.biz.eq=Math.round(S.biz.eq/2);return 'No contract. You lose half your equity.'}],['Let it go',()=>{fx('h-10');if(S.biz)S.biz.eq=Math.round(S.biz.eq*.7);return 'They walk away with a big slice.'}]])}
+if(S.crimes&&first('crime',1)){start('crime');later('crime',6+R(10))}
+if(first('rival',S.age>=13&&S.age<=18)){start('rival');const n=pick(NPC),set=(kind,c)=>()=>{fx(c);S.k+=kind?1:-1;later('rival',9+R(8),{n,kind});return 'This may not be over.'};return tell(`${n} is competing with you for class topper.`,[['Help them study',set(true,'r4 s3')],['Humiliate them',set(false,'h8')]])}
+if(first('stranger',S.age>=16&&R(4)==0)){start('stranger');return tell('A stranger with no money asks you for bus fare.',[['Give ₹200',()=>{S.m-=200;S.k+=2;later('stranger',18+R(10));return 'They thank you and ask your name.'}],['Walk past',()=>{S.k--;return 'You catch your bus.'}]])}
+if(first('partner',S.biz)){start('partner');const n=pick(NPC),set=paper=>()=>{if(paper)S.m-=25000;later('partner',3,{n,paper});return `${n} joins as co-founder.`};return tell(`${n} wants to be your co-founder.`,[['Sign a contract (₹25,000)',set(true)],['A handshake is enough',set(false)]])}
+if(first('saint',S.k>=5)){start('saint');return tell('Rare: the whole mohalla nominates you for an award.',[['Accept',()=>{S.m+=100000;fx('h20 r10 l5');return 'Garlands, speeches and ₹1 lakh.'}]])}
+if(first('don',S.k<=-4&&S.age>=18)){start('don');return tell('Rare: a local “Bhai” offers you a job.',[['Accept',()=>{S.m+=500000;S.crimes=(S.crimes||0)+1;S.k-=3;return 'Easy money, for now.'}],['Run',()=>{S.k+=3;fx('e-5');return 'You have never run so fast.'}]])}
+return R(100)<60&&random()}
+/* comic panels */
+/* [match, background, npc, sticker, hero mood, hero EN, hero HI, npc EN, npc HI] */
+const SC=[
+[/jail|caught|police|arrest|behind bars/i,'jail','cop','BUSTED!','cry','I can explain!','Sir, galti ho gayi!','Tell it inside.','Andar chalke batana.'],
+[/wedding|married|shaadi|said yes|rishta/i,'mandap','partner','SHAADI!','happy','Is this real?','Sach mein ho raha hai?','Smile, photo time!','Haso, photo khinch rahi hai!'],
+[/divorce|found out|broke up|affair|not ready|copied your|betray|hadap|take over/i,'street','partner','HEARTBREAK!','cry','How could you?','Tumne aisa kyun kiya?','We need to talk.','Humein baat karni hai.'],
+[/hospital|doctor|chest|knees|physio/i,'hospital','doc','OUCH!','shock','Is it serious?','Doctor sahab, seriously?','Less samosa.','Samose kam karo.'],
+[/born/i,'home','mum','WAAH!','shock','Waaah!','Uaaan!','Our little star!','Mera raja beta!'],
+[/jackpot|crore|lottery|villa|apartment|bought|cheque|sold/i,'mansion','dad','CASH!','smirk','Paisa hi paisa!','Paisa hi paisa!','Save some too.','Thoda bachao bhi.'],
+[/promot|hired|you are now|boss|salary|work|retired/i,'office','boss','LEVEL UP!','smirk','I earned this.','Mehnat rang laayi.','One more task…','Ek chhota sa kaam…'],
+[/launched|funding|shark|revenue|co-founder|IPO|acquisition|startup/i,'office','boss','CASH!','happy','Next unicorn!','Agla unicorn!','Show me profit.','Profit dikhao.'],
+[/dance|fest|reel|film|youtube|holi|diwali/i,'stage','friend','DHOOM!','happy','Lights, camera!','Lights, camera!','Once more!','Once more!'],
+[/school|board|class|tiffin|spelling|topper|exam|semester|college|enrolled|completed|sharma/i,'school','dad','PADHAI!','shock','Exam today?!','Aaj exam hai?!','Marks kitne aaye?','Marks kitne aaye?'],
+[/bhai|rob|rowdy|scam/i,'street','don','BAM!','shock','Who, me?','Kaun, main?','Come with me.','Chal mere saath.'],
+[/./,'street','friend','BAM!','happy','What a year!','Kya saal tha!','Full filmy!','Full filmy!']];
+function scene(y){const lines=y.t.filter(x=>!x.startsWith('Achievement'));let best=null;
+for(let j=lines.length-1;j>=0;j--){const i=SC.findIndex(r=>r[0].test(lines[j]));if(i<SC.length-1){best={i,c:SC[i],t:lines[j]};break}}
+return best||{i:99,c:SC[SC.length-1],t:lines[lines.length-1]||'A quiet year. Chai, gossip and ceiling fans.'}}
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+function comic(y,nav=''){const{i,c,t}=scene(y),[,place,who,word,em,h,hh,n,nh]=c;
+let type={jail:'crime',mandap:'romance',hospital:'health',home:'home',mansion:'luxury',office:'office',stage:'fame',school:'school'}[place];
+if(!type)type=word=='HEARTBREAK!'?'romance':who=='don'?'crime':y.a<5?'home':y.a<18?'school':['home','office','luxury','fame'][hash(t+y.a)%4];
+const trip=/vacation|goa\b|trip|varanasi|travel/i.test(t),fest=/diwali/i.test(t);if(trip)type='luxury';else if(fest)type='home';
+const q=t.match(/[“"]([^”"]+)[”"]/);
+const d={type,who,em:i==99?'happy':em,t,age:y.a,girl:S.g=='Girl',job:y.a<18?'':S.job||'',jail:type=='crime'&&S.jail>0,seed:hash(t+y.a),
+word:trip?'HOLIDAY!':fest?'HAPPY DIWALI!':{'CASH!':'JACKPOT!','LEVEL UP!':'PROMOTED!','HEARTBREAK!':'HEARTBROKEN!','BAM!':i==99?'NEW YEAR!':'BAM!'}[word]||word,a:say(h,hh),b:q?q[1]:say(n,nh)};
+return `<div class="cm"><div class="hd"><span>YEAR ${2026+y.a} • AGE ${y.a}</span>${nav}</div><div class="art"><canvas width="600" height="260" role="img" aria-label="${esc(t)}" data-s="${encodeURIComponent(JSON.stringify(d))}"></canvas></div><p>${esc(t)}</p></div>`}
+/* canvas engine */
+let g,T0=0;
+const G=(y0,y1,a,b)=>{const l=g.createLinearGradient(0,y0,0,y1);l.addColorStop(0,a);l.addColorStop(1,b);return l};
+const F=(f,path,sh)=>{g.save();if(sh){g.shadowColor='#0006';g.shadowBlur=12;g.shadowOffsetY=5}g.beginPath();path();g.fillStyle=f;g.fill();g.restore()};
+const box=(x,y,w,h,f,r=4,sh)=>F(f,()=>{g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r)},sh);
+const dot=(x,y,r,f,ry=r)=>F(f,()=>g.ellipse(x,y,r,ry,0,0,7));
+const poly=(f,...p)=>F(f,()=>{g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1])});
+const line=(c,w,...p)=>{g.beginPath();g.moveTo(p[0],p[1]);p.length==6?g.quadraticCurveTo(...p.slice(2)):g.lineTo(p[2],p[3]);g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.stroke()};
+const rnd=(i,s)=>{const v=Math.sin(i*91.7+s%997)*43758.5;return v-Math.floor(v)};
+function city(y,c,s){for(let i=0;i<14;i++){const h=20+rnd(i,s)*60,x=i*44;box(x,y-h,38,h,c,3);for(let k=y-h+8;k<y-8;k+=14)box(x+8,k,6,6,'#ffe9a888',1)}}
+function floor(a,b){g.fillStyle=G(190,260,a,b);g.fillRect(0,190,600,70)}
+function wall(a,b){g.fillStyle=G(0,200,a,b);g.fillRect(0,0,600,200)}
+const BG={
+home(d,t){wall(`hsl(${d.seed%360} 55% 82%)`,`hsl(${d.seed%360} 45% 68%)`);floor('#a8683f','#6b3d22');for(let i=0;i<3;i++){box(40+i*62,66+rnd(i,d.seed)*16,44,36,'#7a4b2a',3,1);box(45+i*62,71+rnd(i,d.seed)*16,34,26,G(60,110,'#bfe3ff','#8fc46a'))}
+box(430,74,130,76,'#15151f',8,1);box(437,81,116,62,G(80,145,`hsl(${t*40%360} 80% 65%)`,'#1d3557'));box(180,136,250,54,'#b23a5a',20,1);box(170,166,270,40,'#8f2846',14,1)},
+school(d){wall('#fdeec2','#eac98a');floor('#b07a48','#7c4f2c');box(130,62,340,100,'#8a5a2b',6,1);box(138,70,324,84,G(70,155,'#2f7a5a','#1c4d39'));g.fillStyle='#fff';g.font='22px cursive';g.textAlign='center';g.fillText(['(a+b)² = a²+2ab+b²','H₂O  •  CO₂  •  NaCl','भारत • 1947','∫ x dx = x²/2'][d.seed%4],300,118);
+for(const x of[30,230,430]){box(x,190,140,16,'#c98b52',4,1);box(x+20,176,40,8,'#3a86ff');box(x+24,168,36,8,'#e63946')}},
+office(d,t){wall('#8ec9ff','#ffd8a8');city(170,'#5a6fa8',d.seed);for(let x=0;x<=600;x+=120)box(x-3,0,6,190,'#e8eef7');floor('#4a5068','#252a3d');box(185,178,230,16,'#d9b38c',5,1);box(262,130,76,48,'#222b45',5,1);box(268,136,64,36,'#7df9ff');for(let i=0;i<5;i++)box(274+i*11,170-rnd(i,d.seed)*28,7,rnd(i,d.seed)*28,'#1d3557',1)},
+romance(d,t){wall('#5b2a86','#ff9e6d');dot(300,150,48,'#ffd166');city(190,'#4a2457',d.seed);floor('#7a3b4f','#3f1d2e');if(d.seed%2||d.word=='SHAADI!'){for(const x of[150,438])box(x,30,12,170,'#b3123f',5,1);poly('#e85d04',130,48,300,4,470,48);for(let i=0;i<44;i++){const x=156+i*6.6;dot(x,52+Math.sin(i/43*Math.PI*4)**2*22,5,i%3?'#ff9f1c':'#ffd60a')}}else{for(let i=0;i<14;i++)dot(20+i*43,34+Math.sin(i)*9,4,`rgba(255,230,150,${.6+.4*Math.sin(t*3+i)})`);box(268,168,64,8,'#fff',4,1);box(296,176,8,34,'#ddd');box(280,152,12,16,'#e63946');box(310,152,12,16,'#e63946')}},
+health(d,t){wall('#e6fbff','#b7e0ea');floor('#cfd8dc','#90a4ae');box(215,66,170,90,'#14213d',8,1);g.beginPath();for(let x=0;x<154;x+=3){const p=(x+t*70)%60,yy=112-(p<6?32:p<12?-18:0);x?g.lineTo(223+x,yy):g.moveTo(223,yy)}g.strokeStyle='#39ff88';g.lineWidth=2.5;g.stroke();box(70,66,18,54,'#e5383b');box(52,84,54,18,'#e5383b');box(490,80,12,120,'#aab');box(478,70,36,46,'#bde0fecc',8,1);box(200,170,200,30,'#fff',10,1);for(let i=0;i<3;i++)box(505+i*24,170,18,30,['#ff6b6b','#4d96ff','#ffd93d'][i],9,1)},
+crime(d,t){wall('#0d1026','#2b2d55');dot(520,40,20,'#f1f1d0');city(190,'#171a35',d.seed);floor('#2a2a33','#101014');if(d.jail||d.who=='cop'){for(let x=20;x<600;x+=56)box(x,0,10,260,G(0,260,'#9aa0ab44','#3c404a88'),4)}else{box(0,40,110,170,'#3b2430');box(500,60,100,150,'#2e2235')}},
+fame(d,t){wall('#14002e','#4a0d67');for(let i=0;i<4;i++){const x=80+i*150,s=Math.sin(t+i*1.7)*90;poly('#fff3b022',x,0,x+s-60,210,x+s+60,210)}floor('#8e2de2','#3a0ca3');for(let i=0;i<34;i++){const x=i*18,y=188-rnd(i,d.seed)*26-Math.abs(Math.sin(t*4+i))*6;dot(x,y,9,'#0b0318');box(x-11,y+6,22,30,'#0b0318',8)}for(let i=0;i<4;i++)if(rnd(i,Math.floor(t*5))>.7)dot(rnd(i,9)*600,130+rnd(i,3)*50,9,'#fff')},
+luxury(d,t){wall('#4cc9f0','#ffe8b0');dot(500,56,30,'#ffd23f');const v=d.seed%3;if(v==0){g.fillStyle=G(130,195,'#0096c7','#48cae4');g.fillRect(0,130,600,66);for(let i=0;i<9;i++)line('#fff8',2,i*75+Math.sin(t+i)*9,150+i%3*14,i*75+34,150+i%3*14);floor('#ffe0a3','#e9b96e');line('#8a5a2b',10,70,200,90,130,75,62);for(const x of[20,45,110,130])line('#2d9d4f',9,75,62,(75+x)/2,30,x,82)}else if(v==1){city(150,'#7c8fc2',d.seed);floor('#555b6e','#2b2d3a');for(let i=0;i<8;i++)box((i*90-t*240)%720+660-600,238,44,6,'#fff');box(200,166,210,42,G(166,208,'#ff4d6d','#a4133c'),18,1);poly('#bde0fe',250,168,280,138,350,138,385,168);dot(245,210,20,'#111');dot(365,210,20,'#111')}else{wall('#e9e4dc','#cbc2b4');for(const x of[60,230,400]){box(x,34,130,118,'#8d8478',60,1);box(x+8,42,114,102,G(40,145,'#3a86ff','#caf0f8'),52);dot(x+20+(t*18+x)%90,104,18,'#fff',9)}floor('#6d4c41','#3e2723')}}};
+function toon(x,base,o,t){const s=o.s,em=o.em,b=Math.sin(t*2.2+x)*1.6;g.save();g.translate(x,base);g.scale(s,s);
+const skin=G(-160,-80,'#ffd7b0','#d99a6c'),hair=o.elder?'#cfd2da':'#1b1020';if(o.girl)box(-43,-168+b,86,108,hair,38);
+box(-12,-92+b,24,26,'#d99a6c');F(G(-80,40,o.c1,o.c2),()=>{g.moveTo(-58,30);g.quadraticCurveTo(-56,-70+b,-18,-76+b);g.lineTo(18,-76+b);g.quadraticCurveTo(56,-70+b,58,30)},1);
+if(o.kind=='jail')for(let i=-55;i<15;i+=18)box(-48,i,96,6,'#222');else if(o.kind=='suit'){poly('#fff',-18,-75+b,0,-20,18,-75+b);poly('#d62839',-5,-66+b,5,-66+b,8,-30,0,-18,-8,-30)}else if(o.kind=='coat'){line('#345',4,-18,-72+b,0,-20,18,-72+b);dot(0,-22,7,'#9ab')}else if(o.kind=='uniform'){poly('#fff',-20,-76+b,0,-52,20,-76+b);poly('#1d3557',-5,-60+b,5,-60+b,0,-14)}else{line('#fff9',3,0,-70+b,0,0);dot(0,-48,3,'#ffd60a');dot(0,-26,3,'#ffd60a')}
+g.translate(0,b);dot(0,-123,36,skin,40);dot(-36,-118,6,'#d99a6c');dot(36,-118,6,'#d99a6c');
+F(hair,()=>{g.moveTo(-39,-118);g.bezierCurveTo(-52,-184,48,-190,40,-118);g.quadraticCurveTo(32,-140,22,-146);g.quadraticCurveTo(12,-126,-6,-140);g.quadraticCurveTo(-14,-128,-30,-136);g.quadraticCurveTo(-34,-130,-39,-118)});
+const blink=(t+x)%4<.12;for(const e of[-15,15]){if(blink||em=='smirk'&&e>0)line('#221',3,e-8,-117,e,-113,e+8,-117);else{const big=em=='shock'?1.3:1;dot(e,-118,8*big,'#fff',9*big);dot(e,-117,5.5,'#4a2a18',7);dot(e+2,-120,2.2,'#fff')}
+const k=em=='angry'?7:em=='cry'?-6:0;line(hair,4,e-10,-133-(e<0?0:k)-(em=='shock'?5:0),e+10,-133-(e<0?k:0)-(em=='shock'?5:0));dot(e*1.6,-105,7,'#ff6b8133',4)}
+if(em=='shock')dot(0,-97,7,'#5a1f1f',9);else if(em=='cry'||em=='angry'){line('#5a1f1f',3,-11,-94,0,-105,11,-94);if(em=='cry')for(const e of[-18,18])dot(e,-105+(t*30)%22,3.5,'#48bfff',6)}else if(em=='smirk')line('#5a1f1f',3,-9,-98,4,-94,14,-104);else F('#7a2230',()=>{g.moveTo(-13,-101);g.quadraticCurveTo(0,-82,13,-101)});
+if(o.cap){box(-38,-170,76,22,'#4a4a25',8);box(-44,-152,88,8,'#2b2b15');dot(0,-160,5,'#ffd60a')}if(o.shades){box(-29,-126,26,16,'#111',6);box(3,-126,26,16,'#111',6);line('#111',3,-3,-120,3,-120)}if(o.girl)dot(0,-142,3,'#d00000');g.restore()}
+function words(s,w,max){const out=[''];for(const word of s.split(' ')){const l=out[out.length-1],n=l?l+' '+word:word;if(g.measureText(n).width>w&&l)out.push(word);else out[out.length-1]=n}if(out.length>max){out.length=max;out[max-1]+='…'}return out}
+function bubble(x,y,text,tx){g.font='bold 17px "Comic Sans MS",system-ui';g.textAlign='center';const l=words(text,190,3),h=l.length*19+16;poly('#fff',tx-10,y+h-3,tx,y+h+20,tx+12,y+h-3);box(x,y,220,h,'#fff',18,1);g.fillStyle='#111';l.forEach((s,i)=>g.fillText(s,x+110,y+24+i*19))}
+const WHO={cop:['#a8925a','#6d5c2e'],doc:['#fff','#cfe3f5'],boss:['#34406b','#171d36'],mum:['#ff5d8f','#a4133c'],dad:['#4ea8de','#1d4e89'],partner:['#e63973','#7b113a'],don:['#333','#000'],friend:['#2ec4b6','#146356']};
+function paint(cv,t){const d=cv._d||(cv._d=JSON.parse(decodeURIComponent(cv.dataset.s))),r=Math.min(devicePixelRatio||1,2);if(cv.width!=600*r){cv.width=600*r;cv.height=260*r}g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);
+g.save();const z=1.05+Math.sin(t*.4)*.02;g.translate(300-(d.seed%21-10),130);g.scale(d.seed&4?z:-z,z);g.translate(-300,-130);if(d.type=='school'&&!(d.seed&4))g.scale(-1,1),g.translate(-600,0);BG[d.type](d,t);g.restore();g.fillStyle=`hsla(${d.seed%360},90%,55%,.09)`;g.fillRect(0,0,600,260);
+const a=d.age,out=d.jail?['#eee','#bbb','jail']:a<4?['#ffe066','#f4a261','']:a<18?['#fff','#cfd8e8','uniform']:d.job=='Doctor'?['#fff','#d6e6f5','coat']:d.job&&d.job!='Delivery Rider'?['#3a4a7a','#1b2340','suit']:['#ff9f45','#d9480f',''],flip=d.seed>>3&1;
+toon(flip?475:125,252,{s:a<4?.65:a<13?.8:1,em:d.em,girl:d.girl&&a>3,elder:a>=60,c1:out[0],c2:out[1],kind:out[2],shades:d.job=='YouTuber'},t);
+const w=d.type=='school'?'friend':d.type=='health'?'doc':d.who,mum=w=='mum'||w=='partner'&&!d.girl;
+toon(flip?125:475,252,{s:1,em:d.em=='cry'?'angry':d.em=='shock'?'happy':d.em,girl:mum,elder:w=='dad'&&a>30,c1:WHO[w][0],c2:WHO[w][1],kind:w=='boss'?'suit':w=='doc'?'coat':'',cap:w=='cop',shades:w=='don'},t);
+const fx=(n,f)=>{for(let i=0;i<n;i++)f(i,rnd(i,d.seed)*600,(rnd(i+50,d.seed)*260+t*(40+rnd(i,3)*60))%280-10)};
+if(d.em=='cry'){fx(70,(i,x,y)=>line('#bde0fe99',2,x,(y+t*300)%260,x-5,(y+t*300)%260+14));if(t%4<.15){g.fillStyle='#fff8';g.fillRect(0,0,600,260)}}
+else if(/JACKPOT|PROMOTED/.test(d.word))fx(16,(i,x,y)=>{g.save();g.translate(x,y);g.rotate(Math.sin(t*3+i));box(-15,-8,30,16,'#52b788',2,1);g.fillStyle='#fff';g.font='bold 12px system-ui';g.textAlign='center';g.fillText('₹',0,4);g.restore()});
+else if(d.type=='romance')fx(16,(i,x,y)=>{g.fillStyle='#ff4d79';g.font=14+i%3*7+'px system-ui';g.fillText('♥',x+Math.sin(t+i)*9,260-y)});
+else if(d.type!='crime'&&d.em!='shock')fx(36,(i,x,y)=>box(x+Math.sin(t*2+i)*8,y,6,10,`hsl(${i*47} 90% 60%)`,1));
+if(d.type=='crime'){g.fillStyle=Math.floor(t*4)%2?'#ff002233':'#0066ff33';g.fillRect(0,0,600,260)}
+bubble(flip?370:10,8,d.a,flip?475:125);bubble(flip?10:370,8,d.b,flip?125:475);
+g.save();g.translate(300,112);g.scale(1+Math.sin(t*5)*.05,1+Math.sin(t*5)*.05);g.rotate(-.08);F('#ffd60a',()=>{for(let i=0;i<24;i++){const q=i*Math.PI/12,R=i%2?48:70;g.lineTo(Math.cos(q)*R*1.2,Math.sin(q)*R*.7)}},1);g.font='900 '+(d.word.length>9?17:23)+'px Impact,system-ui';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#fff';g.strokeText(d.word,0,8);g.fillStyle='#d00000';g.fillText(d.word,0,8);g.restore()}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function animate(now){requestAnimationFrame(animate);if(now-T0<33||document.hidden)return;T0=now;const open=$('ov').style.display=='flex';document.querySelectorAll('.cm canvas').forEach(c=>{const inSheet=!!c.closest('#ov');if(inSheet!=open||still&&c._done)return;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;paint(c,still?1:now/1000);c._done=1})}
+requestAnimationFrame(animate);
+let pg=null,pgLen=0;
+function strip(){if(pgLen!=S.log.length){pg=null;pgLen=S.log.length}const i=Math.min(pg??S.log.length-1,S.log.length-1);return comic(S.log[i],`<button data-p="${i-1}" ${i?'':'disabled'} aria-label="Previous page">◀</button><button data-p="${i+1}" ${i<S.log.length-1?'':'disabled'} aria-label="Next page">▶</button>`)}
+function turn(i){pg=i;document.querySelector('#app .cm').outerHTML=strip();comicBind()}
+function comicBind(){document.querySelectorAll('#app .cm [data-p]').forEach(b=>b.onclick=()=>turn(+b.dataset.p));document.querySelectorAll('#log h4').forEach((h,i)=>h.onclick=()=>{turn(i);$('app').scrollTop=0})}
+const popComic=(title,html)=>S&&S.log&&(/^Age /.test(title)||title=='What happened')?comic({a:S.age,t:[html]}):'';
+function lifeComic(){return '<h3>Your Life Comic</h3>'+S.log.map(y=>({y,i:scene(y).i})).sort((a,b)=>a.i-b.i||a.y.a-b.y.a).slice(0,4).sort((a,b)=>a.y.a-b.y.a).map(o=>comic(o.y)).join('')}
+/* icons, theme, branding */
+const GR={gold:['#ffe58a','#e59a00'],em:['#6ff0b8','#06855a'],rose:['#ff8fab','#d6134d'],blue:['#8fd3ff','#1d5fd6'],vio:['#d3a8ff','#6b21c9']};
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute">${Object.entries(GR).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}</svg>`);
+const HEART='M12 21C-3 11 4-1 12 6c8-7 15 5 0 15Z',STAR='M12 1l3.2 7 7.6.8-5.7 5 1.7 7.6L12 17.5 5.2 21.4 6.9 13.8 1.2 8.8 8.8 8Z',FACE='M12 2a10 10 0 100 20 10 10 0 000-20Z';
+/* name:[colour, base path, white detail, dark line] */
+const I={happy:['gold',FACE,'','M7 14q5 6 10 0M8 9h1M15 9h1'],meh:['blue',FACE,'','M8 15h8M8 9h1M15 9h1'],sad:['rose',FACE,'','M7 17q5-5 10 0M8 9h1M15 9h1'],
+health:['rose',HEART,'M10 8h4v3h3v4h-3v3h-4v-3H7v-4h3Z'],smarts:['blue','M12 2a8 8 0 00-4 15v3h8v-3a8 8 0 00-4-15Z','M9 21h6v2H9Z','M9 9l3 3 3-3M12 12v6'],
+looks:['vio','M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z','M19 2l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z'],fame:['gold',STAR],karma:['em','M12 3l10 8-4 10H6L2 11Z','M12 7q7 6 0 12q-7-6 0-12Z'],
+life:['rose','M3 3h18v18H3Z','M5 5h6v7H5ZM13 5h6v4h-6ZM5 14h14v5H5ZM13 11h6v1h-6Z'],career:['blue','M1 9l11-6 11 6-11 6ZM6 13v5q6 5 12 0v-5l-6 3Z','','M21 10v8'],
+biz:['vio','M12 1q8 6 5 15H7Q4 7 12 1ZM7 12l-4 8 5-2ZM17 12l4 8-5-2Z','M12 6a2.5 2.5 0 100 5 2.5 2.5 0 000-5ZM9 17h6l-3 6Z'],
+villa:['gold','M1 11L12 2l11 9h-2v11H3V11Z','M10 14h4v8h-4ZM5 13h3v4H5ZM16 13h3v4h-3Z'],flat:['blue','M5 2h14v20H5Z','M8 5h3v3H8ZM13 5h3v3h-3ZM8 11h3v3H8ZM13 11h3v3h-3ZM10 17h4v5h-4Z'],
+car:['rose','M2 17v-5l3-1 3-5h9l3 5 3 2v4h-3a2.5 2.5 0 00-5 0h-6a2.5 2.5 0 00-5 0Z','M9 8h3v3H7ZM14 8h2l2 3h-4Z','M6 18h1M17 18h1'],bike:['em','M5 13a5 5 0 100 10 5 5 0 000-10ZM19 13a5 5 0 100 10 5 5 0 000-10ZM7 15l3-7h6l2 8-6 2Z','M10 8h7v3h-6Z','M16 9l-1-5h4'],
+pet:['gold','M12 9c6 0 9 6 7 11s-12 5-14 0 1-11 7-11ZM5 4a3 4 0 100 8 3 4 0 000-8ZM19 4a3 4 0 100 8 3 4 0 000-8Z','M9 17q3 5 6 0Z','M9 14h1M14 14h1'],
+love:['rose',HEART,'M6 8q2-3 5 0q-3 0-5 3Z'],crime:['vio','M2 8q10-5 20 0q0 10-6 9l-4-3-4 3q-6 1-6-9Z','M5 10h5v3H6ZM14 10h5l-1 3h-4Z'],
+cup:['gold','M6 2h12v3h4q0 7-5 8l-3 2v4h4v3H6v-3h4v-4l-3-2Q2 12 2 5h4Z','M9 4h2v8H9Z'],medal:['gold','M12 8a7.5 7.5 0 100 15 7.5 7.5 0 000-15ZM5 1h5l2 7H8ZM14 1h5l-3 7h-4Z','M12 11l1.3 3 3 .2-2.300 2 .8 3-2.800-1.700-2.800 1.700.800-3-2.300-2 3-.2Z'],
+lock:['blue','M4 10h3V7a5 5 0 0110 0v3h3v12H4Zm5 0h6V7a3 3 0 00-6 0Z','M11 14h2v4h-2Z'],grave:['blue','M5 22V9a7 7 0 0114 0v13Z','M11 7h2v3h3v2h-3v5h-2v-5H8v-2h3Z'],
+globe:['em',FACE,'','M2 12h20M12 2q-10 10 0 20q10-10 0-20'],moon:['gold','M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2Z'],plus:['em',FACE,'M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4Z']};
+function ic(n,s=26){const[c,p,w,l]=I[n];return `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${p}" fill="url(#g-${c})" stroke="#0b1230" stroke-width=".8"/>${w?`<path d="${w}" fill="#fff"/>`:''}${l?`<path d="${l}" fill="none" stroke="#17204a" stroke-width="1.6" stroke-linecap="round"/>`:''}<ellipse cx="9" cy="6.500" rx="4" ry="1.800" fill="#fff" opacity=".45" transform="rotate(-25 9 6.5)"/></svg>`}
+const EMO={'😄':'happy','😐':'meh','😠':'sad','🏅':'medal','🔒':'lock','🪦':'grave','⛓️':'lock','💰':'fame','🧠':'smarts','🍀':'karma','👨‍👩‍👧':'love','🎗️':'medal'};
+function deco(h){for(const[e,n]of Object.entries(EMO))h=h.split(e).join(ic(n,n=='grave'?72:28));return h}
+const LOGO=s=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" role="img" aria-label="Desi Life Sim logo"><rect x="2" y="2" width="60" height="60" rx="15" fill="#0b1540" stroke="#ffc93c" stroke-width="3"/><path d="M14 24l9 8 9-17 9 17 9-8-4 22H18Z" fill="#ffc93c"/><path d="M32 30c-12-7-6 8 0 12 6-4 12-19 0-12Z" fill="#10c98a"/><rect x="18" y="49" width="28" height="5" rx="2" fill="#10c98a"/></svg>`;
+const icoLink=document.createElement('link');icoLink.rel='apple-touch-icon';icoLink.href='data:image/svg+xml,'+encodeURIComponent(LOGO(180).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));document.head.append(icoLink);
+const setTheme=()=>document.documentElement.dataset.theme=META.light?'light':'dark';setTheme();
+const fameOf=()=>clamp((S.job=='YouTuber'?40:S.job=='IAS Officer'?25:0)+S.ach.length*3+(S.biz?15:0)+(S.exit?25:0));
+function dress(){const hd=$('app').querySelector('header'),m=hd.querySelector('.m'),lg=$('lg'),nl=$('nl');
+hd.insertAdjacentHTML('beforebegin',`<div id="brand">${LOGO(24)}<b>DESI LIFE SIM</b><small>ULTIMATE EDITION</small></div>`);
+const row=document.createElement('div'),mk=(el,n,label,f)=>{el.innerHTML=ic(n,22);el.title=label;el.setAttribute('aria-label',label);if(f)el.onclick=f;row.append(el)};
+mk(lg,'globe','English / Hinglish');mk(document.createElement('button'),'moon','Light or dark theme',()=>{META.light=!META.light;setTheme();keep()});mk(document.createElement('button'),'cup','Trophy room and saves',trophies);mk(nl,'plus','New life');m.append(row);
+const nav=$('app').querySelector('nav');nav.innerHTML='';
+for(const[n,en,hi,f]of[['life','Life','Zindagi',()=>{pg=null;draw();$('app').scrollTop=0}],['career','Career','Padhai-Kaam',work],['biz','Business','Dhandha',biz],['villa','Assets','Sampatti',assets],['love','Relations','Rishtey',people],['crime','Crime & Fun','Crime-Masti',things]]){const b=document.createElement('button');b.innerHTML=ic(n,24)+`<span>${say(en,hi)}</span>`;if(n=='life')b.className='on';b.onclick=f;nav.append(b)}
+$('bars').innerHTML=[['happy','Happiness','Khushi',S.h],['health','Health','Sehat',S.e],['smarts','Smarts','Dimaag',S.s],['looks','Looks','Roop',S.l],['fame','Fame','Naam',fameOf()],['karma','Karma','Karma',clamp(50+(S.k||0)*5)]].map(([n,en,hi,v])=>`<div class="st">${ic(n,24)}<div><span>${say(en,hi)}<b>${Math.round(v)}</b></span><s><i style="width:${v}%;background:${GR[I[n][0]][1]}"></i></s></div></div>`).join('')}
+document.body.insertAdjacentHTML('beforeend',`<div id="splash">${LOGO(128)}<h1>DESI LIFE SIM</h1><p>ULTIMATE EDITION</p></div>`);
+const bye=()=>$('splash')?.remove();$('splash').onclick=bye;setTimeout(bye,1600);
+try{S=JSON.parse(localStorage.aaravLife)}catch(e){}
+S?draw():newLife();
+</script></body></html>
